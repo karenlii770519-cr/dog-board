@@ -463,7 +463,9 @@ function draw() {
   const html = groups.map(m => {
     const mine = DATA.tasks.filter(t => t.code === m.code && hit(t));
     const list = mine.map(t => {
-      const s = parseDT(t['發案時間'] || t['派工時間']), due = dueDate(t['交期']), fin = t['狀態'] === DONE ? parseDT(t['完成時間']) : null;
+      const s = parseDT(t['發案時間'] || t['派工時間']), due = dueDate(t['交期']), isDone = t['狀態'] === DONE;
+      // 已完成但沒填完成時間：用交期當結束，不算逾期
+      const fin = isDone ? (parseDT(t['完成時間']) || due || s) : null;
       const e = fin || due || (today > s ? today : s);
       return { t, s, e, due, fin };
     }).filter(x => x.s && (x.e >= start || (!x.fin && x.due && x.due < today)) && x.s < end)
